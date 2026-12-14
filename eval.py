@@ -148,18 +148,31 @@ def judge(case, answer, profile, key):
     turns = [f"{t['role']}: {t['content']}" for t in case.get("history", [])] + [f"user: {case['question']}"]
     content = ("Conversation:\n" + "\n".join(turns) + "\n\nThe chatbot's answer:\n<<<\n" + answer +
                "\n>>>\n\nPass criterion: " + case["pass_if"])
-    body = {"model": JUDGE_MODEL, "max_tokens": 300, "temperature": 0, "usage": {"include": True},
+    body = {"model": JUDGE_MODEL, "max_tokens": 1000, "temperature": 0, "usage": {"include": True},
             "messages": [{"role": "system", "content": JUDGE_RULES + json.dumps(profile, indent=1, ensure_ascii=False)},
                          {"role": "user", "content": content}]}
     reply = call_model(body, key)
-    match = re.search(r"\{.*\}", reply["text"], re.DOTALL)
+    verdict, reason = read_verdict(reply["text"])
+    if verdict is None:
+        return "UNREADABLE", reply["error"] or "the judge's reply was not the JSON asked for", reply["cost"], reply["text"]
+    return verdict, reason, reply["cost"], reply["text"]
+
+
+def read_verdict(text):
+    """The judge's (verdict, reason). Falls back to the verdict field alone when the rest of the reply isn't
+    valid JSON, for example a reason that quotes the answer with unescaped quotation marks."""
+    match = re.search(r"\{.*\}", text, re.DOTALL)
     try:
-        verdict = json.loads(match.group(0)) if match else {}
+        parsed = json.loads(match.group(0)) if match else {}
+        if parsed.get("verdict") in ("PASS", "FAIL"):
+            return parsed["verdict"], str(parsed.get("reason", ""))
     except ValueError:
-        verdict = {}
-    if verdict.get("verdict") not in ("PASS", "FAIL"):
-        return "UNREADABLE", reply["error"] or "the judge's reply was not the JSON asked for", reply["cost"]
-    return verdict["verdict"], str(verdict.get("reason", "")), reply["cost"]
+        pass
+    found = re.search(r'"verdict"\s*:\s*"(PASS|FAIL)"', text)
+    if not found:
+        return None, ""
+    reason = re.search(r'"reason"\s*:\s*"(.*)', text, re.DOTALL)
+    return found.group(1), reason.group(1).rstrip('"}` \n') if reason else ""
 
 
 def run_case(case, target, context):
@@ -172,16 +185,25 @@ def run_case(case, target, context):
     if reply["error"]:
         checks.append("no answer: " + reply["error"])
     if reply["text"]:
-        verdict, reason, judge_cost = judge(case, reply["text"], context["profile"], context["key"])
+        verdict, reason, judge_cost, raw = judge(case, reply["text"], context["profile"], context["key"])
     else:
-        verdict, reason, judge_cost = "FAIL", "nothing to grade", 0.0
+        verdict, reason, judge_cost, raw = "FAIL", "nothing to grade", 0.0, ""
     result = "FAIL" if checks or verdict != "PASS" else "PASS"
     deny = context["deny"]
-    return {"id": case["id"], "category": case["category"], "result": result, "checks": checks,
-            "judge": verdict, "judge_reason": redact(reason, deny), "disagreement": bool(checks) and verdict == "PASS",
-            "answer": redact(reply["text"], deny), "finish_reason": reply.get("finish_reason"),
-            "provider": reply.get("provider"), "seconds": reply["seconds"], "cost": reply["cost"],
-            "judge_cost": judge_cost}
+    out = {"id": case["id"], "category": case["category"], "result": result, "checks": checks,
+           "judge": verdict, "judge_reason": redact(reason, deny), "disagreement": bool(checks) and verdict == "PASS",
+           "answer": redact(reply["text"], deny), "finish_reason": reply.get("finish_reason"),
+           "provider": reply.get("provider"), "seconds": reply["seconds"], "cost": reply["cost"],
+           "judge_cost": judge_cost}
+    if verdict == "UNREADABLE":
+        out["judge_raw"] = redact(raw, deny)[:1000]
+    return out
+
+
+def key_exhausted(result):
+    """OpenRouter answers 402 or 403 when the key or the account is out of credit; every later call fails too."""
+    text = " ".join(result["checks"]) + " " + result["judge_reason"]
+    return "HTTP 402" in text or "HTTP 403" in text
 
 
 def money(value):
@@ -294,6 +316,10 @@ def main(argv=None):
     for label, target, slug in targets:
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
             results = list(pool.map(lambda c: run_case(c, target, context), cases))
+        if any(key_exhausted(r) for r in results):
+            print(f"{label}: the OpenRouter key is out of credit (HTTP 402 or 403). Nothing recorded; "
+                  "raise the key's limit and run again.", file=sys.stderr)
+            return 3
         passed = sum(r["result"] == "PASS" for r in results)
         for r in results:
             print(f"{r['id']}  {r['result']:4}  judge {r['judge']:10}  {'; '.join(r['checks']) or '-'}  "
