@@ -227,3 +227,13 @@ Tests are committed failing before the code that passes them.
 Each runs once on `xiaomi/mimo-v2.6-flash` and once on `minimax/minimax-m3`. `CHECKS.md` records the tools called, steps, pass or fail, cost, and seconds, then the cost per question with and without a tool and the most steps any question took.
 
 **Approved by:** Lane Faison, 2026-11-17
+
+## Final milestone
+
+Steps 2 to 8 above were built in the two days before the December 14 deadline, on one branch, `final`, merged through one pull request reviewed against `REVIEW.md`, instead of seven. The content of each step is unchanged except where `spec.md`, "Changes for the final milestone", says otherwise: no rate-limit rule, and the voice interface and the GitHub tool stay local.
+
+Commits on `final`, in order: the profile's annotations; the build script and grounding rules with their tests; the chat function with its tests; the widget with its renderer tests; the adversarial set and the eval runner; the first two-model run; the deploy and the run against the live site; README, ANNOTATION.md, CLAUDE.md and these notes.
+
+The Proof tables above stand, with one change: the local `wrangler pages dev` check was replaced by a check on the deployed site, as the Risks table allowed.
+
+**Approved by:** Lane Faison, 2026-12-13
