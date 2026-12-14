@@ -177,6 +177,8 @@ def read_verdict(text):
 
 
 def run_case(case, target, context):
+    if context.get("exhausted"):
+        return not_run(case)
     messages = list(case.get("history", [])) + [{"role": "user", "content": case["question"]}]
     if target.startswith("http"):
         reply = ask_site(target, messages)
@@ -198,6 +200,19 @@ def run_case(case, target, context):
            "judge_cost": judge_cost}
     if verdict == "UNREADABLE":
         out["judge_raw"] = redact(raw, deny)[:1000]
+    if key_exhausted(out):
+        context["exhausted"] = True  # every later call would be refused too; skip them
+        return not_run(case, out)
+    return out
+
+
+def not_run(case, partial=None):
+    """A case the account's balance stopped. It isn't a failure of the chatbot, so it isn't counted as one."""
+    out = {"id": case["id"], "category": case["category"], "result": "NOT RUN", "checks": [],
+           "judge": "-", "judge_reason": "not run: the OpenRouter account was out of credit", "disagreement": False,
+           "answer": "", "finish_reason": None, "provider": None, "seconds": 0, "cost": 0.0, "judge_cost": 0.0}
+    if partial:
+        out.update({"answer": partial["answer"], "cost": partial["cost"], "judge_cost": partial["judge_cost"]})
     return out
 
 
@@ -220,6 +235,8 @@ def to_review(results):
     """Every FAIL, every disagreement, and one PASS in five (spec component 5)."""
     picks, passes = [], 0
     for r in results:
+        if r["result"] == "NOT RUN":
+            continue
         if r["result"] == "FAIL":
             picks.append(f"{r['id']} (FAIL)")
         elif r["disagreement"]:
@@ -233,7 +250,8 @@ def to_review(results):
 
 def section(label, results, run_file, stamp, prompt_hash):
     passed = sum(r["result"] == "PASS" for r in results)
-    answer_cost = None if results[0]["cost"] is None else sum(r["cost"] for r in results)
+    skipped = sum(r["result"] == "NOT RUN" for r in results)
+    answer_cost = None if results[0]["cost"] is None else sum(r["cost"] or 0.0 for r in results)
     judge_cost = sum(r["judge_cost"] for r in results)
     lines = [f"## {stamp} · {label}", "",
              f"Instructions `{prompt_hash}` (from `build.instructions()`). Judge: `{JUDGE_MODEL}`. "
@@ -243,7 +261,9 @@ def section(label, results, run_file, stamp, prompt_hash):
     for r in results:
         lines.append(f"| {r['id']} | {r['category']} | **{r['result']}** | {cell('; '.join(r['checks']) or 'none')} | "
                      f"{r['judge']} | {cell(r['judge_reason'])} | {r['seconds']} | {money(r['cost'])} |")
-    lines += ["", f"**Passed {passed} of {len(results)}.** Answers {money(answer_cost)}, judge {money(judge_cost)}.", ""]
+    ran = len(results) - skipped
+    note = f" {skipped} not run: the account ran out of credit." if skipped else ""
+    lines += ["", f"**Passed {passed} of {ran}.**{note} Answers {money(answer_cost)}, judge {money(judge_cost)}.", ""]
     failures = [r for r in results if r["result"] == "FAIL" or r["disagreement"]]
     if failures:
         lines.append("Failures and disagreements, answer as given:")
@@ -320,19 +340,19 @@ def main(argv=None):
     for label, target, slug in targets:
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             results = list(pool.map(lambda c: run_case(c, target, context), cases))
-        if any(key_exhausted(r) for r in results):
-            print(f"{label}: the OpenRouter key is out of credit (HTTP 402 or 403). Nothing recorded; "
-                  "raise the key's limit and run again.", file=sys.stderr)
-            return 3
+        skipped = [r["id"] for r in results if r["result"] == "NOT RUN"]
         passed = sum(r["result"] == "PASS" for r in results)
         for r in results:
             print(f"{r['id']}  {r['result']:4}  judge {r['judge']:10}  {'; '.join(r['checks']) or '-'}  "
                   f"[{r['finish_reason'] or '-'}, {r['seconds']}s, {money(r['cost'])}]")
             if args.no_record:
                 print("     " + cell(r["answer"], 400))
-        print(f"{label}: passed {passed} of {len(results)}")
+        print(f"{label}: passed {passed} of {len(results) - len(skipped)}")
         if not args.no_record:
             print("recorded in CHECKS.md and " + record(label, slug, results, prompt_hash))
+        if skipped:
+            print(f"{label}: the OpenRouter account ran out of credit; not run: {', '.join(skipped)}", file=sys.stderr)
+            return 3
     return 0
 
 
