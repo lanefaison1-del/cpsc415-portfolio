@@ -6,6 +6,7 @@ and the raw answers are saved under evidence/runs/.
     python3 eval.py                                              # CHAT_MODEL and anthropic/claude-sonnet-5.5
     python3 eval.py --url https://lane-faison.pages.dev/api/ask  # the deployed site instead of the models
     python3 eval.py --only q14 --no-record                       # one case, printed, nothing written
+    python3 eval.py --workers 1                                  # one request at a time, for a low balance
 
 Needs OPENROUTER_API_KEY (the judge always runs through OpenRouter). Python 3.9 or later, standard library only.
 Spec component 5, behaviors 25 to 27. About $0.70 a run on both models.
@@ -291,6 +292,9 @@ def main(argv=None):
     parser.add_argument("--models", default=f"{CHAT_MODEL},{STRONG_MODEL}", help="comma-separated models under test")
     parser.add_argument("--only", help="comma-separated case ids to run")
     parser.add_argument("--no-record", action="store_true", help="print the results; write nothing")
+    parser.add_argument("--workers", type=int, default=4,
+                        help="requests in parallel; use 1 when the account is low on credit (OpenRouter refuses "
+                             "requests whose combined reserve exceeds the balance)")
     args = parser.parse_args(argv)
 
     key = os.environ.get("OPENROUTER_API_KEY")
@@ -314,7 +318,7 @@ def main(argv=None):
     targets = [(f"the deployed site ({args.url})", args.url, "site")] if args.url else \
               [(m, m, m) for m in args.models.split(",") if m]
     for label, target, slug in targets:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             results = list(pool.map(lambda c: run_case(c, target, context), cases))
         if any(key_exhausted(r) for r in results):
             print(f"{label}: the OpenRouter key is out of credit (HTTP 402 or 403). Nothing recorded; "
