@@ -5,10 +5,15 @@ My individual portfolio for CPSC 415 (Trinity College, Fall 2026): a one-page pe
 
 ## Commands
 ```
-# build: not yet (plan.md step 3: python3 build.py)
-# test:  .venv/bin/python -m pytest voice/tests      (no key needed; the site's own tests come in plan.md steps 3-5)
-# run:   cd voice && ../.venv/bin/python server.py   (the voice server at http://localhost:8000; needs OPENROUTER_API_KEY)
-# lint:  .venv/bin/ruff check .
+# build:  python3 build.py                     (checks the profile; writes site/index.html and functions/api/_prompt.js)
+# test:   python3 -m unittest tests/test_build.py && node --test tests/*.test.js   (no key needed)
+#         .venv/bin/python -m pytest voice/tests tools/tests                     (Weeks 7-8, no key needed)
+# eval:   python3 eval.py                      (both models; needs OPENROUTER_API_KEY; about $0.70 a run)
+#         python3 eval.py --url https://lane-faison.pages.dev/api/ask           (the live site)
+# site:   wrangler pages dev site              (the page and /api/ask at http://localhost:8788)
+# deploy: wrangler pages deploy site --project-name lane-faison --branch main
+# voice:  cd voice && ../.venv/bin/python server.py   (Weeks 7-8 local server at http://localhost:8000)
+# lint:   .venv/bin/ruff check .
 ```
 
 ## Conventions
@@ -46,3 +51,8 @@ My individual portfolio for CPSC 415 (Trinity College, Fall 2026): a one-page pe
 
 ## Common mistakes
 Previous bugs to avoid. Add to this list as they happen.
+- A Cloudflare rate-limiting rule belongs to a custom domain; the pages.dev address can't have one.
+- The reference widget's escape step left quotation marks alone, so a link in an answer could break out of its
+  href. `esc()` escapes quotes; `tests/render.test.js` covers it.
+- `site/index.html` and `functions/api/_prompt.js` are generated. Edit the profile or the grounding rules, then run
+  `python3 build.py`; a build test fails if a generated file is stale.

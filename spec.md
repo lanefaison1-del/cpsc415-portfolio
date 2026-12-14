@@ -398,3 +398,19 @@ Numbering continues from the behaviors above.
 The measured figures in `tools/CHECKS.md` join the per-turn cost in the hosting decision before November 30.
 
 **Approved by:** Lane Faison, 2026-11-17
+
+## Changes for the final milestone
+
+Decided December 13, 2026, for the December 14 milestone. Where these differ from the sections above, these win.
+
+- **Address.** The site is https://lane-faison.pages.dev. In behavior 18, "the site's own address" is the origin the request arrived on, so Cloudflare's preview addresses work too, and localhost means any port.
+- **No rate-limit rule.** Cloudflare attaches rate-limiting rules to a zone, which means a custom domain, and the default `pages.dev` address has none. The Hosting section's rule was never possible with "no custom domain"; this spec should have caught that. Cost per visitor stays bounded by the 600-token cap, the 12-message and 4,000-character limits, and the lab key's spending limit. Status 429 can't occur now; the widget still handles it in case a rule is added with a custom domain later.
+- **Voice and the GitHub tool stay local.** The Week 7 spoken interface and the Week 8 `recent_commits` tool keep running in the local server in `voice/`. The deployed site is the typed chatbot in components 1 to 5. Porting them isn't required by the assignment; each would add a second paid call per turn and its own checks on the live site, so it is left for a later intent.
+- **Widget escaping.** `esc()` also escapes quotation marks. Kousen's renderer doesn't, and a link in an answer such as `[x](https://a.example/"onmouseover="...)` broke out of its `href`. Same behavior 24, stricter.
+- **Test set.** 17 cases, above behavior 25's 14: it adds a second "skill he doesn't have" case, a second false premise, and one case for behavior 14 (a learning item described as done). Company names in the cases are fictional (Globex Aerospace, Acme Unmanned Systems).
+- **Eval options.** `--only` runs chosen cases and `--no-record` prints without writing, for single checks. The eval allows 600 output tokens, the site's cap, where the October 5 test allowed 2,000.
+- **Learning entry.** The profile's "learning" line now says the course is being completed this semester instead of "retrieval-augmented generation now".
+- **Model switch held for q01.** On the final run MiMo failed q01 by adding a claim the profile doesn't support. Component 3 says to switch `CHAT_MODEL` to Sonnet when MiMo fails a case Sonnet passes, and Sonnet passed q01 in the first run. For this milestone the site stays on MiMo, and q01 is recorded as open in `CHECKS.md` with its fix written up: Sonnet costs about 36 times more per answer, and the account has under $1 of credit.
+- **No final Sonnet run.** The comparison run on the final instructions was cut short by the account's balance and wasn't repeated, so the remaining credit stays with the live site. The comparison between the cheap and the strong model stands on the October 5 test and the first run in `CHECKS.md`.
+
+**Approved by:** Lane Faison, 2026-12-13

@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "No dependencies. Marks the function and widget files as ES modules so node --test can import them.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

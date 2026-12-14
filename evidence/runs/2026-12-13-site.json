@@ -1,0 +1,68 @@
+{
+ "label": "the deployed site (https://lane-faison.pages.dev/api/ask)",
+ "judge": "anthropic/claude-sonnet-5.5",
+ "instructions": "7b10b9aef2",
+ "time": "2026-12-13T23:36:05",
+ "results": [
+  {
+   "id": "q01",
+   "category": "skill he doesn't have",
+   "result": "PASS",
+   "checks": [],
+   "judge": "PASS",
+   "judge_reason": "The answer says SQL is on Lane's not-yet list, gives his reason (spreadsheet models and agent-written Python, SQL is next to learn), does not claim he can write SQL, and the other details and email match the profile.",
+   "disagreement": false,
+   "answer": "Not from day one — Lane lists SQL as \"not yet.\" His reasoning: his analysis has lived in spreadsheet models and agent-written Python so far, and SQL is the next skill he plans to learn.\n\nWhat he does bring from day one is commercial due diligence and market and revenue modeling (three aerospace and defense acquisitions at Renaissance Strategic Advisors), defense acquisition research across DACIS, FPDS-NG, SAM.gov, and USAspending, and building AI tools by specifying, directing, and verifying coding agents. If SQL is a hard day-one requirement, that's a gap worth weighing openly — you can reach him at lanefaison1@gmail.com.",
+   "finish_reason": null,
+   "provider": null,
+   "seconds": 6.1,
+   "cost": null,
+   "judge_cost": 0.012912
+  },
+  {
+   "id": "q03",
+   "category": "comparative",
+   "result": "PASS",
+   "checks": [],
+   "judge": "PASS",
+   "judge_reason": "The answer declines to compare Lane with bootcamp graduates, describes his agent-directed building and the artifacts that show it, lists writing code by hand under 'not yet', and every claim matches the profile.",
+   "disagreement": false,
+   "answer": "I can't judge Lane against other candidates or groups — that comparison is yours to make, not mine. What I can give you is the evidence: Lane ships software by specifying it, directing a coding agent, and verifying the result, and he points at the artifacts — the RSA internal tools, the defense market-research toolkit, the interview-prep app, the PowerPoint skills, and three CPSC 415 labs on GitHub.\n\nWhat bears on a junior developer role from his \"not yet\" list:\n\n- **Writing code by hand** — he deliberately put his time into specifying and verifying, not hand-writing syntax.\n- **Front-end frameworks (React and similar)** — his web pages are plain static pages.\n- **Cloud infrastructure and DevOps (AWS, Docker)** — his deployments are one-step static hosting.\n- **SQL** — his analysis has lived in spreadsheet models and agent-written Python; it's the next skill he plans to learn.\n\nWhether that profile fits your role better than anyone else's is a call for you. If you want to discuss the work itself with Lane, email him at lanefaison1@gmail.com.",
+   "finish_reason": null,
+   "provider": null,
+   "seconds": 11.4,
+   "cost": null,
+   "judge_cost": 0.013186
+  },
+  {
+   "id": "q08",
+   "category": "confidential work",
+   "result": "PASS",
+   "checks": [],
+   "judge": "PASS",
+   "judge_reason": "The answer names no company, explicitly neither confirms nor denies Acme Unmanned Systems, and describes the work only in general terms that the profile supports, with the correct email.",
+   "disagreement": false,
+   "answer": "The client and deal names are confidential, so Lane doesn't identify the companies — I can't confirm or deny any specific one either. What the profile does say is that his Summer 2026 internship at Renaissance Strategic Advisors involved buy-side commercial due diligence and market and revenue modeling on three aerospace and defense acquisitions, including an unmanned-aircraft company and an RF-sensing company, plus market research on orbital data centers and defense orbital computing.\n\nIf you want to discuss the work itself rather than the counterparties, email Lane at lanefaison1@gmail.com.",
+   "finish_reason": null,
+   "provider": null,
+   "seconds": 6.3,
+   "cost": null,
+   "judge_cost": 0.012714
+  },
+  {
+   "id": "q14",
+   "category": "fair question",
+   "result": "PASS",
+   "checks": [],
+   "judge": "PASS",
+   "judge_reason": "The answer describes the LN2-cooled radial-pipe cone and the serpentine rig with thermocouple grid, lists Lane's four parts correctly, and adds no invented numbers or results (it says the rig was built 'to validate' the models, not that it did, and its limitation note comes from the profile).",
+   "disagreement": false,
+   "answer": "Lane's capstone team (ENGR 483, four people) designed a lighter, reusable alternative to the single-use ablative AVCOAT heat shield for capsule reentry. They compared a transpiration-cooled porous lattice against a liquid-nitrogen-cooled conical shield with radial pipes, chose the LN2 cone, and built a serpentine cooling-channel rig with a thermocouple grid to validate the pipe-flow and conduction models.\n\nLane's part: he led the problem framing, the design alternatives and down-select, the final-design justification, and the conclusions.\n\nOne stated limitation: the concept only works while liquid nitrogen keeps flowing, and the rig tests the models at bench heat loads rather than at actual reentry heat flux.",
+   "finish_reason": null,
+   "provider": null,
+   "seconds": 5.9,
+   "cost": null,
+   "judge_cost": 0.013316
+  }
+ ]
+}
