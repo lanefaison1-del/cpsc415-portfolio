@@ -11,6 +11,7 @@
 
 # build output, any language
 node_modules/
+.wrangler/
 dist/
 build/
 target/
