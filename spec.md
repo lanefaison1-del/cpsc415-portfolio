@@ -410,5 +410,7 @@ Decided December 13, 2026, for the December 14 milestone. Where these differ fro
 - **Test set.** 17 cases, above behavior 25's 14: it adds a second "skill he doesn't have" case, a second false premise, and one case for behavior 14 (a learning item described as done). Company names in the cases are fictional (Globex Aerospace, Acme Unmanned Systems).
 - **Eval options.** `--only` runs chosen cases and `--no-record` prints without writing, for single checks. The eval allows 600 output tokens, the site's cap, where the October 5 test allowed 2,000.
 - **Learning entry.** The profile's "learning" line now says the course is being completed this semester instead of "retrieval-augmented generation now".
+- **Model switch held for q01.** On the final run MiMo failed q01 by adding a claim the profile doesn't support. Component 3 says to switch `CHAT_MODEL` to Sonnet when MiMo fails a case Sonnet passes, and Sonnet passed q01 in the first run. For this milestone the site stays on MiMo, and q01 is recorded as open in `CHECKS.md` with its fix written up: Sonnet costs about 36 times more per answer, and the account has under $1 of credit.
+- **No final Sonnet run.** The comparison run on the final instructions was cut short by the account's balance and wasn't repeated, so the remaining credit stays with the live site. The comparison between the cheap and the strong model stands on the October 5 test and the first run in `CHECKS.md`.
 
 **Approved by:** Lane Faison, 2026-12-13
