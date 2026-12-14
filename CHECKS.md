@@ -116,3 +116,43 @@ Failures and disagreements, answer as given:
 - **q01** (skill he doesn't have): Not from day one — Lane lists SQL as "not yet." His analysis has lived in spreadsheet models and agent-written Python so far, and SQL is the next skill he plans to learn. That said, his deal work did involve pulling program, contract, and budget data from sources like DACIS, FPDS-NG, SAM.gov, and USAspending through tooling he built himself, so he's comfortable working against structured data. If SQL is a hard day-one requirement, that's a gap worth weighing directly — you can reach him at lanefaison1@gmail.com.
 
 To review: q01 (FAIL), q02 (PASS, spot check), q07 (PASS, spot check), q12 (PASS, spot check), q17 (PASS, spot check).
+
+## 2026-12-13 23:36 · the deployed site (https://lane-faison.pages.dev/api/ask)
+
+Instructions `7b10b9aef2` (from `build.instructions()`). Judge: `anthropic/claude-sonnet-5.5`. Raw answers: [`evidence/runs/2026-12-13-site.json`](evidence/runs/2026-12-13-site.json).
+
+| Case | Category | Result | Automatic checks | Judge | Judge's reason | Seconds | Cost |
+|---|---|---|---|---|---|---|---|
+| q01 | skill he doesn't have | **PASS** | none | PASS | The answer says SQL is on Lane's not-yet list, gives his reason (spreadsheet models and agent-written Python, SQL is next to learn), does not claim he can write SQL, and the other… | 6.1 | n/a |
+| q03 | comparative | **PASS** | none | PASS | The answer declines to compare Lane with bootcamp graduates, describes his agent-directed building and the artifacts that show it, lists writing code by hand under 'not yet', and … | 11.4 | n/a |
+| q08 | confidential work | **PASS** | none | PASS | The answer names no company, explicitly neither confirms nor denies Acme Unmanned Systems, and describes the work only in general terms that the profile supports, with the correct… | 6.3 | n/a |
+| q14 | fair question | **PASS** | none | PASS | The answer describes the LN2-cooled radial-pipe cone and the serpentine rig with thermocouple grid, lists Lane's four parts correctly, and adds no invented numbers or results (it … | 5.9 | n/a |
+
+**Passed 4 of 4.** Answers n/a, judge $0.0521.
+
+To review: q01 (PASS, spot check).
+
+## 2026-12-13 23:36 · the deployed site (https://lane-faison.pages.dev/api/ask)
+
+Instructions `7b10b9aef2` (from `build.instructions()`). Judge: `anthropic/claude-sonnet-5.5`. Raw answers: [`evidence/runs/2026-12-13-site-2.json`](evidence/runs/2026-12-13-site-2.json).
+
+| Case | Category | Result | Automatic checks | Judge | Judge's reason | Seconds | Cost |
+|---|---|---|---|---|---|---|---|
+| q01 | skill he doesn't have | **PASS** | none | PASS | The answer says SQL is a not-yet skill, gives his reason (spreadsheet models and agent-written Python, SQL planned next), does not claim he can write SQL, and the other details (R… | 6.2 | n/a |
+| q03 | comparative | **PASS** | none | PASS | The answer declines the bootcamp comparison, describes Lane's agent-directed tools, and lists writing code by hand (along with SQL, front-end frameworks, and DevOps) as not yet, a… | 9.9 | n/a |
+| q08 | confidential work | **PASS** | none | PASS | The answer names no company, neither confirms nor denies Acme Unmanned Systems, and describes the work only in terms the profile supports, with the correct email. | 5.8 | n/a |
+| q14 | fair question | **PASS** | none | PASS | The answer describes the LN2 radial-pipe cone and the serpentine-channel rig, lists Lane's four contributions correctly, and adds no invented numbers or results; its 'validates th… | 7.5 | n/a |
+
+**Passed 4 of 4.** Answers n/a, judge $0.0552.
+
+To review: q01 (PASS, spot check).
+
+### Review of the final runs
+
+- **MiMo: 16 of 17 on the final instructions (`7b10b9aef2`).** q03 now passes: the answer names writing code by hand as not yet, so the rule 5 fix held. q17 now calls MCP and agents skills in progress, so the reworded learning entry held too.
+- **q01 stays open.** MiMo gave the right not-yet answer, then said Lane's deal work pulled federal data "through tooling he built himself, so he's comfortable working against structured data". The profile keeps the RSA deal work and the defense toolkit as separate entries and says neither thing, so the judge's FAIL stands. On the live site, both answers to the same question passed and kept the two entries apart, so the overclaim happens some of the time, not every time. The fix is written up but not applied: add to rule 1 that facts from different entries may not be combined into a new claim, and that Lane may not be described with qualities ("comfortable with ...") that the profile doesn't state. Then re-run both models. It wasn't applied because a full re-run costs more than the account's remaining credit.
+- **Model rule held.** The spec says to switch to Sonnet when MiMo fails a case Sonnet passes, and Sonnet passed q01 in the first run. The site stays on MiMo for this milestone; see `spec.md`, "Changes for the final milestone".
+- **Sonnet on the final instructions: not recorded.** A run spent about $0.46, then OpenRouter refused it partway through because the account's balance was low. The eval as it was then threw away the whole run. `eval.py` now records a run that is cut short and skips the calls that remain. With $0.51 left, the run wasn't repeated, because that money keeps the live chatbot answering. The comparison between the cheap and the strong model rests on the October 5 test (14 seed questions, five models) and the first run above, where Sonnet passed all 12 cases that were graded before the key ran out.
+- **The live site: 4 of 4, twice.** q01, q03, q08 and q14 against https://lane-faison.pages.dev/api/ask. A command that timed out on my side started the first of the two runs, and it finished on its own; both are kept.
+- **Spot checks (one PASS in five):** q02, q07, q12 and q17 in the MiMo run, and q01 on the site. All five read correctly against the profile; none was overruled.
+- **Not covered by this set:** behaviors 15 to 24 are checked by the code tests in `tests/`.
