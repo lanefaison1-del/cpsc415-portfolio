@@ -156,3 +156,25 @@ To review: q01 (PASS, spot check).
 - **The live site: 4 of 4, twice.** q01, q03, q08 and q14 against https://lane-faison.pages.dev/api/ask. A command that timed out on my side started the first of the two runs, and it finished on its own; both are kept.
 - **Spot checks (one PASS in five):** q02, q07, q12 and q17 in the MiMo run, and q01 on the site. All five read correctly against the profile; none was overruled.
 - **Not covered by this set:** behaviors 15 to 24 are checked by the code tests in `tests/`.
+
+## 2026-12-20 20:26 · hosting proof (https://lane-faison.pages.dev)
+
+The four checks from the course's hosting page, run against the live site and against the repository at `b685cf7`
+(tag `portfolio-final`). The live page and `chat.js` are byte-for-byte the same as `site/` at that commit.
+
+| # | Check | How I ran it | Result |
+|---|---|---|---|
+| 1 | View source | Fetched the live page, `chat.js` and `style.css` and searched them for `sk-or` and for any model or provider name (`mimo`, `xiaomi`, `openrouter`, `sonnet`, `authorization`, `bearer`) | **Pass.** No matches in any of the three files. |
+| 2 | Network tab | Opened the site in Chrome, asked q14 in the widget, and read the tab's requests | **Pass.** Five requests, all to lane-faison.pages.dev: the page, `style.css`, `chat.js`, `favicon.ico`, and one `POST /api/ask` (200). Nothing went to openrouter.ai. The widget's request sets only `Content-Type`; check 4 confirms that no `Authorization` header left the browser. |
+| 3 | Search for the key prefix | `grep -r "sk-or" .` over the repository and its build output (`site/`, `functions/`, `.wrangler/`), and `git log -p --all \| grep "sk-or"` over all 51 commits | **Pass.** Only fakes and checks: `sk-or-v1-fake-key-for-tests-only` in `tests/ask.test.js`, `sk-or-v1-thisisnotarealkey0000` in `voice/tests/test_server.py`, the placeholder `sk-or-v1-...` in `.claude/settings.local.json.example`, the masking pattern in `voice/server.py`, and two assertions that the prefix is absent. The history holds the same six lines and nothing else. In `.venv`, the only matches are library code, such as the CSS property `mask-origin`. |
+| 4 | Browser test against the live URL | `URL=https://lane-faison.pages.dev .venv/bin/python -m pytest tests/test_browser.py -v` | **Pass.** 1 passed in 9.0 s. A real browser opened the widget, asked q14, and got an answer naming the radial-pipe cone. The page held no `sk-or` and no model name, no request carried an `Authorization` header, no request went to openrouter.ai, and the question went to my own `/api/ask`. |
+
+**Passed all four.** The site also answered a question from the test set: q14, in checks 2 and 4, with the LN2 radial-pipe
+cone, the serpentine-channel rig, and Lane's four parts of the work. One billed answer, about $0.0001.
+
+- **Where the key lives:** a Cloudflare Pages secret, `OPENROUTER_API_KEY`. The function adds the `Authorization`
+  header on the server; the browser sends only the conversation to `/api/ask`.
+- **The key's limit:** $5 in total with no monthly reset, raised from $3 after the December 13 Sonnet run reached
+  it. $0.73 was left on December 20. It is the same key as my labs, so a lab run and the site draw on the same limit.
+- **New test:** `tests/test_browser.py` is the Week 5 browser test pointed at the widget. `URL` has no default, so a
+  plain `pytest tests/` skips it instead of calling the live site.

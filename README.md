@@ -13,7 +13,7 @@ One page with my profile, and an "Ask about Lane" assistant that answers a visit
 | "Not yet" inventory | `not_yet` in the profile; also on the page |
 | Grounding prompt | [`prompt/grounding.md`](prompt/grounding.md) |
 | Adversarial test set, results, raw answers | [`tests/adversarial.json`](tests/adversarial.json), [`CHECKS.md`](CHECKS.md), [`evidence/runs/`](evidence/runs/) |
-| Code tests | [`tests/`](tests/): `test_build.py`, `lib.test.js`, `ask.test.js`, `render.test.js` |
+| Code tests | [`tests/`](tests/): `test_build.py`, `lib.test.js`, `ask.test.js`, `render.test.js`; `test_browser.py` runs against the live site when `URL` is set |
 | Four questions for the finished site | [`ANNOTATION.md`](ANNOTATION.md) |
 | Working rules and review policy | [`CLAUDE.md`](CLAUDE.md), [`REVIEW.md`](REVIEW.md) |
 | Reviewed pull requests | [#1](https://github.com/lanefaison1-del/cpsc415-portfolio/pull/1) plan and profile; [#2](https://github.com/lanefaison1-del/cpsc415-portfolio/pull/2) the site |

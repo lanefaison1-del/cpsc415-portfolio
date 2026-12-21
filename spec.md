@@ -414,3 +414,24 @@ Decided December 13, 2026, for the December 14 milestone. Where these differ fro
 - **No final Sonnet run.** The comparison run on the final instructions was cut short by the account's balance and wasn't repeated, so the remaining credit stays with the live site. The comparison between the cheap and the strong model stands on the October 5 test and the first run in `CHECKS.md`.
 
 **Approved by:** Lane Faison, 2026-12-13
+
+## Hosting proof
+
+Recorded December 20, 2026. Results in `CHECKS.md`, "hosting proof".
+
+- **Hosting decision:** Cloudflare Pages with one Pages Function, chosen October 5. It's free, the key stays in
+  Cloudflare's secret store, and it is the same shape as Prof. Kousen's site, so his tested function and widget code
+  carried over. **Alternatives rejected:** Netlify with a function, which offered nothing Cloudflare didn't, and a
+  Python (FastAPI) server on Render, which is a server to keep alive, with slow cold starts.
+- **Key:** `OPENROUTER_API_KEY`, a Pages secret. Only the function reads it; the browser sends only the conversation
+  to `/api/ask`. **Spending limit:** $5 in total, no reset (it was $3 until the December 13 eval reached it); $0.73
+  left on December 20. It is shared with the labs.
+- **The four checks, all passed** against https://lane-faison.pages.dev and the repository at `portfolio-final`:
+  1. View source: no `sk-or` and no model or provider name in the page, `chat.js` or `style.css`.
+  2. Network tab: the only call the browser made after loading the page was `POST /api/ask` on the site itself, with
+     no `Authorization` header and nothing sent to openrouter.ai.
+  3. `grep -r "sk-or"` over the repository and build output, and over `git log -p` for all 51 commits: only the
+     fake test keys, a placeholder, a masking pattern and assertions that the prefix is absent.
+  4. `tests/test_browser.py` against the live URL: passed, and the site answered q14 from the test set.
+
+**Approved by:** Lane Faison, 2026-12-20
