@@ -8,6 +8,7 @@ import {
   chatRequest,
   fetchWithTimeout,
   openAiSseToText,
+  readAnswer,
 } from "../functions/api/_lib.js";
 
 const SITE = "https://lane-faison.pages.dev";
@@ -115,4 +116,13 @@ test("the stream keeps answer text only: reasoning, comments and [DONE] are drop
 test("the stream handles a line split across chunks", async () => {
   const text = await streamThrough(['data: {"choices":[{"delta":{"con', 'tent":"Hi"}}]}\n']);
   assert.equal(text, "Hi");
+});
+
+test("readAnswer joins the pieces of a finished answer", async () => {
+  assert.equal(await readAnswer(new Response("Lane built it.").body.pipeThrough(new TextDecoderStream()), 1000), "Lane built it.");
+});
+
+test("readAnswer gives up on an answer that starts and never finishes", async () => {
+  const stuck = new ReadableStream({ start: (c) => c.enqueue("Lane ") });
+  await assert.rejects(readAnswer(stuck, 20), { name: "TimeoutError" });
 });

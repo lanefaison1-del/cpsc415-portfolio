@@ -3,6 +3,7 @@ import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { onRequestPost, onRequestOptions } from "../functions/api/ask.js";
 import { SYSTEM_PROMPT } from "../functions/api/_prompt.js";
+import { HELD_BACK } from "../functions/api/_check.js";
 
 const SITE = "https://lane-faison.pages.dev";
 const KEY = "sk-or-v1-fake-key-for-tests-only";
@@ -62,7 +63,7 @@ test("13 messages is a 400 before any call upstream", async () => {
   assert.equal(called, false);
 });
 
-test("streams the answer as plain text; the server adds the instructions and the browser can't", async () => {
+test("answers in plain text; the server adds the instructions and the browser can't", async () => {
   let sent;
   globalThis.fetch = async (url, init) => {
     sent = { url, init };
@@ -152,4 +153,19 @@ test("if the cache fails, the question still goes through", async () => {
   globalThis.caches = { default: { match: async () => { throw new Error("cache down"); } } };
   globalThis.fetch = async () => fakeStream("ok");
   assert.equal((await ask(question)).status, 200);
+});
+
+test("an answer the profile can't back up never reaches the visitor, and the log says why without quoting it", async () => {
+  const logged = [];
+  console.error = (...args) => logged.push(args.join(" "));
+  globalThis.fetch = async () => fakeStream("Lane is comfor", "table with databases.");
+  const res = await ask(question);
+  assert.equal(res.status, 200);
+  assert.equal(await res.text(), HELD_BACK);
+  assert.deepEqual(logged, ["answer held back: a quality the profile doesn't state"]);
+});
+
+test("an empty answer is a 502", async () => {
+  globalThis.fetch = async () => fakeStream();
+  assert.equal((await ask(question)).status, 502);
 });

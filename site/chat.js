@@ -1,5 +1,5 @@
 // Chat widget (spec component 4): a floating "Ask about Lane" button that opens a chat panel, sends the
-// conversation to /api/ask and shows the answer as it streams. Ported from Prof. Kousen's dependency-free
+// conversation to /api/ask and shows the answer once it has been checked. Ported from Prof. Kousen's dependency-free
 // widget (kousenit layouts/_partials/hooks/head-end/chatbot.html) and his escape-first markdown renderer.
 // No framework. Loaded as a module; in Node (tests/render.test.js) only the renderer below runs.
 

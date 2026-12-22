@@ -1,7 +1,8 @@
 // Cloudflare Pages Function: POST /api/ask (spec component 3). Ported from Prof. Kousen's
 // kousenit/functions/api/ask.js with two differences: it calls OpenRouter instead of OpenAI, and it has no
-// moderation check and no question logging (spec, Out of scope). The instructions come from build.py and are
-// added here, on the server; the browser never sees or supplies them.
+// moderation check and no question logging (spec, Out of scope). It also limits each visitor (_limit.js) and checks
+// every answer before sending it (_check.js), so the answer arrives all at once instead of word by word. The
+// instructions come from build.py and are added here, on the server; the browser never sees or supplies them.
 import { SYSTEM_PROMPT } from "./_prompt.js";
 import {
   LIMITS,
@@ -11,9 +12,11 @@ import {
   sanitizeMessages,
   chatRequest,
   fetchWithTimeout,
+  readAnswer,
   openAiSseToText,
 } from "./_lib.js";
 import { secondsToWait } from "./_limit.js";
+import { HELD_BACK, problemsWith } from "./_check.js";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const NOT_CONFIGURED = "The assistant is not configured yet.";
@@ -76,11 +79,22 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ error: UNAVAILABLE }, 502, headers);
   }
 
-  const text = upstream.body
-    .pipeThrough(new TextDecoderStream())
-    .pipeThrough(openAiSseToText())
-    .pipeThrough(new TextEncoderStream());
-  return new Response(text, {
+  let answer;
+  try {
+    const text = upstream.body.pipeThrough(new TextDecoderStream()).pipeThrough(openAiSseToText());
+    answer = await readAnswer(text, LIMITS.ANSWER_MS);
+  } catch (err) {
+    console.error("Reading the answer failed:", err?.name || "error");
+    return jsonResponse({ error: UNAVAILABLE }, 502, headers);
+  }
+  if (!answer.trim()) return jsonResponse({ error: UNAVAILABLE }, 502, headers);
+
+  const problems = problemsWith(answer, SYSTEM_PROMPT, result.messages);
+  if (problems.length > 0) {
+    console.error("answer held back:", problems.join("; ")); // the reasons only, never the answer (behavior 60)
+    answer = HELD_BACK;
+  }
+  return new Response(answer, {
     headers: { ...headers, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
   });
 }
