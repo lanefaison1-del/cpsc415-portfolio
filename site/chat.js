@@ -135,7 +135,7 @@ function init() {
       });
       if (!res.ok || !res.body) {
         let message = res.status === 429
-          ? "Too many questions at once. Please wait a few seconds and try again."
+          ? "Too many questions at once. Please wait a minute and try again."
           : "Sorry, something went wrong. Please try again.";
         try {
           const data = await res.json();

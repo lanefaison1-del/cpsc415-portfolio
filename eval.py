@@ -134,11 +134,15 @@ def call_model(body, key):
             "cost": float((data.get("usage") or {}).get("cost") or 0.0), "seconds": round(time.time() - t0, 1)}
 
 
-def ask_site(url, messages):
+def ask_site(url, messages, tries=5):
+    """One question to the live site. When the site's rate limit answers 429, wait as long as it says and ask again."""
     t0 = time.time()
     try:
         text = post(url, {"messages": messages}).strip()
     except urllib.error.HTTPError as err:
+        if err.code == 429 and tries > 1:
+            time.sleep(int(err.headers.get("Retry-After") or 60) + 1)
+            return ask_site(url, messages, tries - 1)
         return {"text": "", "error": f"HTTP {err.code}", "seconds": round(time.time() - t0, 1), "cost": None}
     except (urllib.error.URLError, TimeoutError, OSError) as err:
         return {"text": "", "error": type(err).__name__, "seconds": round(time.time() - t0, 1), "cost": None}
