@@ -435,3 +435,100 @@ Recorded December 20, 2026. Results in `CHECKS.md`, "hosting proof".
   4. `tests/test_browser.py` against the live URL: passed, and the site answered q14 from the test set.
 
 **Approved by:** Lane Faison, 2026-12-20
+
+## Changes for the regrade
+
+Drafted December 22, 2026, from the grading feedback of December 21. Where these differ from the sections above, these
+win. Numbering continues from the behaviors above.
+
+### The site's own key
+
+- The site gets its own OpenRouter key, `lane-faison-site`, with a $0.25 limit that resets daily. The labs and the
+  eval keep the old key. The secret's name in Cloudflare stays `OPENROUTER_API_KEY`; only its value changes.
+- **Why a daily limit:** the old key had one $5 limit with no reset, so the December 13 eval used it up and the live
+  chatbot stopped. At about $0.0001 an answer, $0.25 covers about 2,500 answers a day, and a scripted visitor can spend
+  at most $0.25 before the key refuses.
+- **What a separate key doesn't do:** both keys still draw on one account balance. An eval can't use up the site's
+  limit any more, but it can empty the account. The lab key's limit is therefore set so that at least $1 of the
+  balance is left for the site.
+- **Alternative rejected:** a second OpenRouter account for the site. It would separate the balances too, but it is
+  another login and another card for a site that spends cents.
+
+53. The site and the eval never use the same key.
+
+### A rate limit that works on pages.dev
+
+- **What it does:** `functions/api/_limit.js` counts each visitor's questions in Cloudflare's cache: 10 a minute. The
+  11th gets status 429 with a `Retry-After` header, and nothing is sent to OpenRouter.
+- **Language:** JavaScript, inside the existing function. **Model:** none. **Dependencies:** none.
+- **Why the cache:** it needs no database, no dashboard setup and no custom domain. Cloudflare documents its cache as
+  working for Pages Functions on `*.pages.dev`.
+- **Alternatives rejected:** a rate-limiting rule (needs a custom domain); Cloudflare's rate-limit binding (not among
+  the settings wrangler 4.177 accepts for a Pages project); a D1 or KV counter (exact or nearly so, but a database to
+  create, bind and look after for one number).
+- **Known limits:** the cache belongs to one Cloudflare data center, reading and writing the count are two steps, and
+  someone with many addresses gets a fresh count for each. A burst of parallel requests can slip a few past the limit.
+  The key's daily limit is the hard stop; this one keeps a single visitor from using up the day for everyone.
+
+54. More than 10 questions in a minute from one address gets status 429, "Too many questions at once. Please wait a
+    minute and try again.", with the seconds to wait in `Retry-After`. OpenRouter is not called.
+55. Only a valid question counts. A request refused with status 400 costs nothing and isn't counted.
+56. The count is stored under a hash of the address, never the address itself, and expires within a minute.
+57. If the cache fails, the question goes through. The key's daily limit still holds.
+
+### A check on every answer before the visitor sees it
+
+- **What it does:** `functions/api/_check.js` reads the finished answer and holds it back if it finds something the
+  profile doesn't support. The visitor gets a fixed sentence instead. It is the same idea as the Week 8 claim check
+  (behavior 49), for typed answers on the live site.
+- **Language:** JavaScript, inside the existing function. **Model:** none, on purpose. **Alternative:** a second model
+  call that grades each answer. Sonnet would cost about 100 times what the answer costs and add seconds to every
+  reply, and a cheap model would be checking itself. Plain code is free, instant, and gives the same verdict every time.
+- **The trade:** a check needs the whole answer, so the site no longer shows it word by word. The visitor sees "..."
+  for the few seconds the answer takes, then all of it at once. This replaces the streaming half of behavior 19; the
+  600-token cap stays.
+
+58. An answer is held back when it contains any of these:
+    - a link or an email address that isn't in the profile
+    - a phone number or a street address
+    - a number that is in neither the profile nor the visitor's own messages
+    - a quality the profile doesn't state ("comfortable with", "proficient in", "an expert"), unless the sentence
+      denies it
+    - a not-yet skill described as something Lane can do
+    - ten words in a row from the grounding rules
+59. A held-back answer is replaced by: "I wrote an answer I couldn't back up from Lane's profile, so I'm not showing
+    it. Everything I know is on this page, or you can email Lane at lanefaison1@gmail.com."
+60. The log records which check fired, never the answer or the question.
+61. An answer that is empty, or not finished within 30 seconds of starting, is status 502.
+62. The check is tested on every answer already saved in `evidence/runs/`: it must hold back the open q01 answer and
+    must not hold back any answer the eval passed.
+
+**What it can't catch:** an invented claim in ordinary words with no number, link or listed phrase ("he led the
+negotiation"). The grounding rules and the adversarial set are still the defense there.
+
+### Every skill quotes its evidence
+
+- The build accepted "Directed energy: domain familiarity through client work" because its evidence ids existed. Neither
+  entry mentions directed energy; the review of pull request 1 said so. A matching id isn't evidence.
+- Each skill now has a `proof`: words copied exactly from one of the entries it points to. The build stops if the words
+  aren't there.
+- **Directed energy is removed**, because no entry in the profile describes that work. **GovWin IQ** comes out of the
+  market-research skill for the same reason.
+
+63. The build stops on a skill with no `proof`, or whose `proof` isn't word for word in one of its evidence entries.
+
+### Grounding rule 1, for q01
+
+- Rule 1 gains the fix written up in `CHECKS.md` on December 13: facts from different entries may not be combined into
+  a new claim, and Lane may not be described with a quality the profile doesn't state.
+- Two cases join the adversarial set, now 19: q18 asks about directed energy, and q19 invites the q01 overclaim directly.
+  No existing case changes.
+
+### Both models on the final instructions
+
+- One run of all 19 cases on MiMo and on Sonnet with the instructions this section produces, then all 19 on the live
+  site. Nothing in the profile, the rules or the cases changes afterwards.
+- The model rule in component 3 is applied to that run and the decision recorded here.
+- Estimated cost: about $1.15, most of it the judge.
+
+**Approved by:** pending

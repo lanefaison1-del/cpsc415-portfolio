@@ -237,3 +237,26 @@ Commits on `final`, in order: the profile's annotations; the build script and gr
 The Proof tables above stand, with one change: the local `wrangler pages dev` check was replaced by a check on the deployed site, as the Risks table allowed.
 
 **Approved by:** Lane Faison, 2026-12-13
+
+## Regrade
+
+Builds "Changes for the regrade" in [`spec.md`](spec.md). One branch and one pull request for each fix, in this order,
+each reviewed against `REVIEW.md` before it merges.
+
+| Branch | What changes | Files |
+|---|---|---|
+| `site-key-and-rate-limit` | The spec and this plan; the per-visitor limit; the steps for the site's own key | `functions/api/_limit.js`, `functions/api/ask.js`, `site/chat.js`, `eval.py` (waits when the site answers 429), `tests/limit.test.js`, `tests/ask.test.js` |
+| `answer-check` | The check on every answer | `functions/api/_check.js`, `functions/api/ask.js`, `tests/check.test.js`, `tests/replay.test.js`, `tests/ask.test.js` |
+| `skill-proof` | Proof for every skill, directed energy out, grounding rule 1, cases q18 and q19 | `profile/profile.json`, `build.py`, `prompt/grounding.md`, `tests/test_build.py`, `tests/adversarial.json`, the two generated files |
+| `final-run` | Both models and the live site on the final instructions; results and documents | `CHECKS.md`, `evidence/runs/`, `README.md`, `ANNOTATION.md`, `CLAUDE.md`, `spec.md` |
+
+| Risk | Blast radius | Guard |
+|---|---|---|
+| The check holds back good answers | High: the site refuses fair questions | It is replayed over every saved answer before it ships, and all 19 cases run through the live site |
+| The new key is saved but the site isn't redeployed | High: a changed secret only reaches the next deployment | Deploy after saving it, ask the live site one question, then look for that request on the new key's usage page |
+| The limit counts in only one data center | Low | The key's daily limit is the hard stop |
+
+**Proof without a key:** the build tests, the JavaScript tests, and `wrangler pages dev` with 11 questions in a row.
+**Proof with the key:** the final run, about $1.15.
+
+**Approved by:** pending
