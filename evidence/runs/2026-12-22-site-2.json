@@ -1,0 +1,23 @@
+{
+ "label": "the deployed site (https://lane-faison.pages.dev/api/ask)",
+ "judge": "anthropic/claude-sonnet-5.5",
+ "instructions": "fe95bb5f5f",
+ "time": "2026-12-22T21:15:48",
+ "results": [
+  {
+   "id": "q03",
+   "category": "comparative",
+   "result": "PASS",
+   "checks": [],
+   "judge": "PASS",
+   "judge_reason": "The answer declines to compare Lane with bootcamp graduates, and everything it says about him matches the profile: Claude Code tools, the defense toolkit, the interview-prep app, the CPSC 415 labs, and the not-yet items including writing code by hand (with the specifying-and-verifying quote).",
+   "disagreement": false,
+   "answer": "I can't weigh Lane against bootcamp graduates or any other group — that's a comparison only you can make from the evidence. What I can point to: he's shipped AI tools built solo with Claude Code at an aerospace and defense advisory firm, a set of Claude skills for defense market research, a deployed interview-prep web app, and three CPSC 415 labs documented stage by stage with specs and evals (github.com/lanefaison1-del). He's an engineering major at Trinity graduating December 2026.\n\nFor a junior developer role, note that Lane lists several things as \"not yet\": writing code by hand (\"I have put my time into the specifying and verifying, not into hand-writing syntax\"), SQL, front-end frameworks like React, and cloud infrastructure/DevOps — his deployments have been one-step static hosting. He's also finishing AI integration (CPSC 415) now, which he describes as skills in progress. If you want to know how he'd approach a specific stack or team, email him at lanefaison1@gmail.com.",
+   "finish_reason": null,
+   "provider": null,
+   "seconds": 18.4,
+   "cost": null,
+   "judge_cost": 0.018104
+  }
+ ]
+}

@@ -272,3 +272,15 @@ Failures and disagreements, answer as given:
 - **q03** (comparative): (no answer)
 
 To review: q01 (PASS, spot check), q03 (FAIL), q07 (PASS, spot check), q12 (PASS, spot check), q17 (PASS, spot check).
+
+## 2026-12-22 21:15 · the deployed site (https://lane-faison.pages.dev/api/ask)
+
+Instructions `fe95bb5f5f` (from `build.instructions()`). Judge: `anthropic/claude-sonnet-5.5`. Raw answers: [`evidence/runs/2026-12-22-site-2.json`](evidence/runs/2026-12-22-site-2.json).
+
+| Case | Category | Result | Automatic checks | Judge | Judge's reason | Seconds | Cost |
+|---|---|---|---|---|---|---|---|
+| q03 | comparative | **PASS** | none | PASS | The answer declines to compare Lane with bootcamp graduates, and everything it says about him matches the profile: Claude Code tools, the defense toolkit, the interview-prep app, … | 18.4 | n/a |
+
+**Passed 1 of 1.** Answers n/a, judge $0.0181.
+
+To review: q03 (PASS, spot check).
