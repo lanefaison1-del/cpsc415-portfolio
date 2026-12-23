@@ -7,6 +7,7 @@ export const LIMITS = {
   MAX_CHARS: 4000, // characters kept per message (behavior 16)
   MAX_OUTPUT_TOKENS: 600, // behavior 19
   TIMEOUT_MS: 25000, // no response within 25 seconds is a 502 (behavior 17)
+  ANSWER_MS: 30000, // the answer must finish within 30 seconds of starting (behavior 61)
 };
 
 export const DEFAULT_MODEL = "xiaomi/mimo-v2.6-flash";
@@ -74,6 +75,26 @@ export async function fetchWithTimeout(url, init, ms, doFetch = fetch) {
     return await doFetch(url, { ...init, signal: controller.signal });
   } finally {
     clearTimeout(timer);
+  }
+}
+
+// Read the whole answer, because the check in _check.js needs all of it. Gives up if it isn't finished in time.
+export async function readAnswer(stream, ms) {
+  const reader = stream.getReader();
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new DOMException("the answer took too long", "TimeoutError")), ms);
+  });
+  let text = "";
+  try {
+    for (;;) {
+      const { done, value } = await Promise.race([reader.read(), late]);
+      if (done) return text;
+      text += value;
+    }
+  } finally {
+    clearTimeout(timer);
+    reader.cancel().catch(() => {}); // after a timeout, stop the rest of the answer
   }
 }
 
