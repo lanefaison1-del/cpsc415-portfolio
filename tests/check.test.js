@@ -40,4 +40,5 @@ test("a number the visitor used may be repeated back", () => {
   const answer = "The profile doesn't show 5 years of experience.";
   assert.deepEqual(check(answer, "Does he have 5 years of experience?"), []);
   assert.deepEqual(check(answer), ["a number that isn't in the profile"]);
+  assert.deepEqual(check("The profile doesn't show 12 years.", "Does he have 12, maybe 15 years?"), []);
 });
