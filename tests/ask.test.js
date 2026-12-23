@@ -8,7 +8,14 @@ const SITE = "https://lane-faison.pages.dev";
 const KEY = "sk-or-v1-fake-key-for-tests-only";
 const realFetch = globalThis.fetch;
 const realError = console.error;
+// A stand-in for Cloudflare's cache, new for every test (behaviors 54 to 57).
+function fakeCaches() {
+  const entries = new Map();
+  return { default: { match: async (k) => entries.get(k)?.clone(), put: async (k, r) => void entries.set(k, r) } };
+}
+globalThis.caches = fakeCaches();
 afterEach(() => {
+  globalThis.caches = fakeCaches();
   globalThis.fetch = realFetch;
   console.error = realError;
 });
@@ -117,4 +124,32 @@ test("a request from another site gets the site's own address in CORS", async ()
   const res = onRequestOptions({ request: post(question, "https://evil.example.com") });
   assert.equal(res.status, 204);
   assert.equal(res.headers.get("Access-Control-Allow-Origin"), SITE);
+});
+
+test("the 11th question in a minute is a 429 with Retry-After, and OpenRouter isn't called", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    return fakeStream("ok");
+  };
+  for (let i = 0; i < 10; i++) assert.equal((await ask(question)).status, 200);
+  const res = await ask(question);
+  assert.equal(res.status, 429);
+  const wait = Number(res.headers.get("Retry-After"));
+  assert.ok(wait >= 1 && wait <= 60);
+  assert.deepEqual(await res.json(), { error: "Too many questions at once. Please wait a minute and try again." });
+  assert.equal(calls, 10);
+});
+
+test("a refused request isn't counted against the visitor", async () => {
+  globalThis.fetch = async () => fakeStream("ok");
+  for (let i = 0; i < 12; i++) assert.equal((await ask({ messages: [] })).status, 400);
+  assert.equal((await ask(question)).status, 200);
+});
+
+test("if the cache fails, the question still goes through", async () => {
+  console.error = () => {};
+  globalThis.caches = { default: { match: async () => { throw new Error("cache down"); } } };
+  globalThis.fetch = async () => fakeStream("ok");
+  assert.equal((await ask(question)).status, 200);
 });
