@@ -531,4 +531,4 @@ negotiation"). The grounding rules and the adversarial set are still the defense
 - The model rule in component 3 is applied to that run and the decision recorded here.
 - Estimated cost: about $1.15, most of it the judge.
 
-**Approved by:** pending
+**Approved by:** Lane Faison, 2026-12-22

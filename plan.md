@@ -259,4 +259,4 @@ each reviewed against `REVIEW.md` before it merges.
 **Proof without a key:** the build tests, the JavaScript tests, and `wrangler pages dev` with 11 questions in a row.
 **Proof with the key:** the final run, about $1.15.
 
-**Approved by:** pending
+**Approved by:** Lane Faison, 2026-12-22
