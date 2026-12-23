@@ -66,8 +66,8 @@ export function chatRequest(messages, model, systemPrompt, limits = LIMITS) {
   return body;
 }
 
-// fetch with a deadline for the response to start. The deadline is cleared once the response arrives,
-// so a slow stream is never cut off mid-answer. `doFetch` is injectable for tests.
+// fetch with a deadline for the response to start. The deadline is cleared once the response arrives;
+// readAnswer() below has its own limit for the rest. `doFetch` is injectable for tests.
 export async function fetchWithTimeout(url, init, ms, doFetch = fetch) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
