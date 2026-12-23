@@ -13,25 +13,28 @@ const PHONE = /(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)/;
 const STREET =
   /\b\d{1,5}\s+(?:[A-Z][a-z]+\s+){1,3}(?:Street|St\.?|Avenue|Ave\.?|Road|Rd\.?|Drive|Dr\.?|Boulevard|Blvd\.?|Court|Ct\.?)(?!\w)/;
 const NUMBER = /\d[\d,]*(?:\.\d+)?/g;
-const MEASURE = /\d+ (?:years|months|weeks|days|hours|percent)\b|\d+%/g;
+const MEASURE = /\d+ (?:years|percent)\b|\d+%/g;
 const DIGITS = { two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10" };
 
 // A claim about Lane: "Lane" or "he", then a claim word with at most three words between. "You can email Lane" and
-// "someone who can write SQL" aren't about him, and "isn't", "not", "no", "never" or "neither" in between breaks the match.
-const claim = (word) =>
-  new RegExp(`\\b(?:lane|he)(?:'s|'d|'ll)?(?:\\s+(?!not\\b|no\\b|never\\b|neither\\b)[\\w-]+){0,3}?\\s+(?:${word})\\b`, "gi");
+// "someone who can write SQL" aren't about him, and a word like "isn't", "never" or "lacks" in between breaks the match.
+const BETWEEN = "(?:\\s+(?!not\\b|no\\b|never\\b|neither\\b|lacks\\b)[\\w-]+){0,3}?";
+const claim = (word) => new RegExp(`\\b(?:lane|he)(?:'s|'d|'ll)?${BETWEEN}\\s+(?:${word})\\b`, "gi");
 // Praise the profile never states, and words for being able to do something.
 const QUALITY = claim(
   "comfortable|proficient|fluent|adept|skilled|expert|expertise|seasoned|well[- ]versed|highly experienced|excels|" +
     "(?:deep|extensive) experience|strong (?:at|in|(?:\\w+ )?(?:background|command|grasp|skills?))"
 );
 const ABILITY = claim(
-  "can(?!'t)|could|knows|writes|wrote|written|builds|built|deploys|deployed|uses|used|experienced|capable|able to|familiar with|" +
-    "hands-on|experience (?:with|in)"
+  "can(?!'t)|could|knows|writes|wrote|written|builds|built|deploys|deployed|uses|used|experienced|capable|able to|" +
+    "familiar with|hands-on|experience (?:with|in)"
 );
 // Words before a claim that deny it or only mention it ("the idea that he built ..."), and where in a sentence that stops.
-const DENIAL =
-  /\b(?:not|no|never|nor|neither|\w+n't|cannot|without|rather than|instead of|nothing|none|if|whether|how|idea|claim|saying|calling)\b/i;
+const DENIAL = new RegExp(
+  "\\b(?:not|no|never|nor|neither|\\w+n't|cannot|without|rather than|instead of|nothing|none|" +
+    "if|whether|how|before|until|idea|claim|saying|calling)\\b",
+  "i"
+);
 const TURN = /\b(?:but|though|although|however)\b|,["']?\s*$/i;
 // Words between "can" or "built" and a skill that turn it around, and words after the skill that start a new statement.
 const NOT_DONE = /\b(?:not|no|never|\w+n't|without|rather than|instead of|about|how|when|plans?|learn|learning)\b/i;
@@ -71,9 +74,11 @@ function claimsIn(sentence, pattern) {
     .map((m) => sentence.slice(m.index + m[0].length).trim().replace(/\s+/g, " "));
 }
 
-// Do the seven words after "can", "built" and so on name a not-yet skill? Not if the words in between turn it around
-// ("rather than", "plans to learn"), or if the skill belongs to a new statement (", so AWS hasn't come up").
+// Do the seven words after "can", "built" and so on name a not-yet skill? Not if the sentence goes on to say "not yet", if
+// the words in between turn it around ("rather than", "plans to learn"), or if the skill belongs to a new statement
+// (", so AWS hasn't come up").
 function namesSkill(rest, skills) {
+  if (/\bnot[- ]yet\b/i.test(rest)) return false;
   const near = rest.split(" ").slice(0, 7).join(" ").split(/, (?:so|while|with|because|since|which|where)\b/)[0];
   return skills.some((skill) => {
     const found = near.match(skill);
@@ -99,8 +104,8 @@ export function problemsWith(answer, instructions, messages = []) {
   if (STREET.test(answer)) problems.add("a street address");
 
   // Numbers: links, the "6." of a numbered list and an inline "(6)" don't count. "Four-person" in the profile allows
-  // "4-person", but "week 3" doesn't allow "3 years": years, months and percentages need the whole phrase. Any number the
-  // visitor used may be repeated back.
+  // "4-person", but "week 3" doesn't allow "3 years": years and percentages need the whole phrase. Any number the visitor
+  // used may be repeated back.
   const prose = answer.replace(URL, " ").replace(/^[\s*#>-]*\d+[.)]\s|\(\d\)/gm, " ");
   const source = digits(profileText);
   const fromVisitor = new Set(numbers(digits(asked)));
