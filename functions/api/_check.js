@@ -7,33 +7,35 @@ export const HELD_BACK =
   "or you can email Lane at lanefaison1@gmail.com.";
 
 const HEADING = "LANE'S PROFILE (JSON)"; // build.py puts the profile after this line
-const URL = /(?:https?:\/\/|\bwww\.|\b(?:github|linkedin)\.com\/)[^\s<>()"'\]]+/gi;
+const URL = /(?:https?:\/\/|\bwww\.|\b(?:[a-z0-9-]+\.)+(?:com|org|net|io|dev|app|ai|edu)\/)[^\s<>()"'\]]+/gi;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const PHONE = /(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)/;
 const STREET =
   /\b\d{1,5}\s+(?:[A-Z][a-z]+\s+){1,3}(?:Street|St\.?|Avenue|Ave\.?|Road|Rd\.?|Drive|Dr\.?|Boulevard|Blvd\.?|Court|Ct\.?)(?!\w)/;
 const NUMBER = /\d[\d,]*(?:\.\d+)?/g;
-const MEASURE = /\d+ (?:years|months|percent)\b|\d+%/g;
+const MEASURE = /\d+ (?:years|months|weeks|days|hours|percent)\b|\d+%/g;
 const DIGITS = { two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10" };
 
-// A claim about Lane: "Lane" or "he", then a claim word at most three words later. "You can email Lane" and "someone who
-// can write SQL" aren't about him, and "isn't", "not", "no" or "never" on the way to the claim word breaks the match.
+// A claim about Lane: "Lane" or "he", then a claim word with at most three words between. "You can email Lane" and
+// "someone who can write SQL" aren't about him, and "isn't", "not", "no", "never" or "neither" in between breaks the match.
 const claim = (word) =>
-  new RegExp(`\\b(?:lane|he)(?:'s|'d|'ll)?(?:\\s+(?!not\\b|no\\b|never\\b)[\\w-]+){0,3}?\\s+(?:${word})\\b`, "gi");
+  new RegExp(`\\b(?:lane|he)(?:'s|'d|'ll)?(?:\\s+(?!not\\b|no\\b|never\\b|neither\\b)[\\w-]+){0,3}?\\s+(?:${word})\\b`, "gi");
 // Praise the profile never states, and words for being able to do something.
 const QUALITY = claim(
   "comfortable|proficient|fluent|adept|skilled|expert|expertise|seasoned|well[- ]versed|highly experienced|excels|" +
     "(?:deep|extensive) experience|strong (?:at|in|(?:\\w+ )?(?:background|command|grasp|skills?))"
 );
 const ABILITY = claim(
-  "can|could|knows|writes|wrote|written|builds|built|deploys|deployed|uses|used|experienced|capable|able to|familiar with|" +
+  "can(?!'t)|could|knows|writes|wrote|written|builds|built|deploys|deployed|uses|used|experienced|capable|able to|familiar with|" +
     "hands-on|experience (?:with|in)"
 );
-// Words that turn a claim around when they come before it in the sentence; where that stops applying; and words that do
-// the same between "can" or "built" and the skill.
-const DENIAL = /\b(?:not|no|never|nor|neither|\w+n't|cannot|without|rather than|instead of|nothing|none|if|whether|how)\b/i;
+// Words before a claim that deny it or only mention it ("the idea that he built ..."), and where in a sentence that stops.
+const DENIAL =
+  /\b(?:not|no|never|nor|neither|\w+n't|cannot|without|rather than|instead of|nothing|none|if|whether|how|idea|claim|saying|calling)\b/i;
 const TURN = /\b(?:but|though|although|however)\b|,["']?\s*$/i;
-const NOT_DONE = /\b(?:not|no|never|\w+n't|without|rather than|instead of|about|plans?|learn|learning)\b/i;
+// Words between "can" or "built" and a skill that turn it around, and words after the skill that start a new statement.
+const NOT_DONE = /\b(?:not|no|never|\w+n't|without|rather than|instead of|about|how|when|plans?|learn|learning)\b/i;
+const NEW_STATEMENT = /^["')]?\s+(?:is|are|was|were|has|have|stays?|remains?|comes?|still|next|\w+n't)\b/i;
 
 const plain = (text) => text.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[*_`]/g, "");
 const words = (text) => plain(text).toLowerCase().match(/[a-z0-9']+/g) || [];
@@ -70,13 +72,13 @@ function claimsIn(sentence, pattern) {
 }
 
 // Do the seven words after "can", "built" and so on name a not-yet skill? Not if the words in between turn it around
-// ("rather than", "plans to learn"), or if the skill starts a new statement ("and SQL is next").
+// ("rather than", "plans to learn"), or if the skill belongs to a new statement (", so AWS hasn't come up").
 function namesSkill(rest, skills) {
-  const near = rest.split(" ").slice(0, 7).join(" ");
+  const near = rest.split(" ").slice(0, 7).join(" ").split(/, (?:so|while|with|because|since|which|where)\b/)[0];
   return skills.some((skill) => {
     const found = near.match(skill);
     if (!found || NOT_DONE.test(near.slice(0, found.index))) return false;
-    return !/^["')]?\s+(?:is|are|next|as)\b/i.test(rest.slice(found.index + found[0].length));
+    return !NEW_STATEMENT.test(rest.slice(found.index + found[0].length));
   });
 }
 
@@ -108,7 +110,10 @@ export function problemsWith(answer, instructions, messages = []) {
     problems.add("a number that isn't in the profile");
   }
 
-  const notYet = notYetTerms(profile).map((term) => new RegExp(`\\b${escaped(term).replace(/s$/, "s?")}\\b`, "i"));
+  // "Accounting for a new competitor" isn't the skill.
+  const notYet = notYetTerms(profile).map(
+    (term) => new RegExp(`\\b${escaped(term).replace(/s$/, "s?").replace(/^accounting$/i, "accounting(?! for)")}\\b`, "i")
+  );
   for (const sentence of sentences(answer)) {
     if (claimsIn(sentence, QUALITY).length > 0) problems.add("a quality the profile doesn't state");
     if (claimsIn(sentence, ABILITY).some((rest) => namesSkill(rest, notYet))) problems.add("a not-yet skill described as done");
