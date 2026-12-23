@@ -152,14 +152,16 @@
       "name": "Commercial due diligence and market and revenue modeling",
       "evidence": [
         "rsa"
-      ]
+      ],
+      "proof": "Buy-side commercial due diligence and market and revenue modeling on three aerospace and defense acquisitions"
     },
     {
-      "name": "Defense acquisition and market research: DoD budget documents and contract and program data (DACIS, GovWin IQ, FPDS-NG, SAM.gov, USAspending)",
+      "name": "Defense acquisition and market research: DoD budget documents and contract and program data (DACIS, FPDS-NG, SAM.gov, USAspending)",
       "evidence": [
         "defense-toolkit",
         "rsa"
-      ]
+      ],
+      "proof": "navigating and extracting line items from DoD budget justification books"
     },
     {
       "name": "Building AI tools by specifying, directing, and verifying coding agents (Claude Code), including small evals",
@@ -169,45 +171,44 @@
         "ppt-automation",
         "interview-prep",
         "cpsc415-labs"
-      ]
+      ],
+      "proof": "Built solo with Claude Code during the RSA internship"
     },
     {
       "name": "Thermal-fluid design trade studies",
       "evidence": [
         "capstone"
-      ]
+      ],
+      "proof": "compared a transpiration-cooled porous lattice against a conical shield cooled by liquid nitrogen"
     },
     {
       "name": "Supplier-delay management and customer communication in aerospace manufacturing",
       "evidence": [
         "hanwha"
-      ]
+      ],
+      "proof": "explained the supplier renegotiation, and told them up front that the fix would add further delay"
     },
     {
       "name": "Leading student organizations and running a speaker program",
       "evidence": [
         "mtc"
-      ]
+      ],
+      "proof": "recruits outside speakers, including alumni and public figures, and runs talks"
     },
     {
       "name": "UAS and counter-UAS: commercial diligence on unmanned-aircraft and RF-sensing acquisitions",
       "evidence": [
         "rsa"
-      ]
+      ],
+      "proof": "an unmanned-aircraft company and an RF-sensing company"
     },
     {
       "name": "Space systems: market research on orbital data centers and defense orbital computing, and a reentry heat-shield design",
       "evidence": [
         "rsa",
         "capstone"
-      ]
-    },
-    {
-      "name": "Directed energy: domain familiarity through client work",
-      "evidence": [
-        "rsa",
-        "defense-toolkit"
-      ]
+      ],
+      "proof": "market research on orbital data centers and defense orbital computing"
     }
   ],
   "learning": [

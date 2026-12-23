@@ -25,7 +25,7 @@ def good():
         "projects": [{"id": "proj", "name": "A project", "kind": "k", "status": "shipped", "summary": "s",
                       "links": ["https://example.com/proj"],
                       "annotation": {"what": "w", "why": "y", "breaks": "b", "learned": "l"}}],
-        "skills": [{"name": "A skill", "evidence": ["job", "proj"]}],
+        "skills": [{"name": "A skill", "evidence": ["job", "proj"], "proof": "Intern"}],
         "learning": [{"name": "Something", "detail": "In progress."}],
         "not_yet": [{"name": "SQL", "why": "A reason."}],
     }
@@ -47,6 +47,22 @@ class CheckRules(unittest.TestCase):
         p = good()
         p["skills"][0]["evidence"] = []
         self.assertIn("skill 'A skill': no evidence", self.messages(p))
+
+    def test_skill_without_proof(self):
+        p = good()
+        del p["skills"][0]["proof"]
+        self.assertIn("skill 'A skill': no proof", self.messages(p))
+
+    def test_skill_whose_evidence_does_not_say_it(self):
+        """The directed energy case: the evidence ids exist, but neither entry mentions the skill (behavior 63)."""
+        p = good()
+        p["skills"][0].update({"name": "Directed energy", "proof": "directed energy"})
+        self.assertIn("skill 'Directed energy': its proof isn't word for word in any entry it points to", self.messages(p))
+
+    def test_proof_from_an_entry_the_skill_does_not_point_to(self):
+        p = good()
+        p["skills"][0]["evidence"] = ["proj"]
+        self.assertIn("skill 'A skill': its proof isn't word for word", self.messages(p))
 
     def test_not_yet_without_reason(self):
         p = good()

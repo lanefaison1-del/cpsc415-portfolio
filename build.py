@@ -68,6 +68,7 @@ def check(profile, denylist=()):
     """Every broken schema rule (spec, "Rules the build script enforces"). An empty list means it passes."""
     errors = [f"profile: missing section '{key}'" for key in SECTIONS if key not in profile]
     ids = set()
+    said = {}  # entry id -> every string in that entry
     for entry in list(profile.get("experience", [])) + list(profile.get("projects", [])):
         entry_id = entry.get("id")
         if not entry_id:
@@ -75,6 +76,7 @@ def check(profile, denylist=()):
         elif entry_id in ids:
             errors.append(f"id '{entry_id}': used more than once")
         ids.add(entry_id)
+        said[entry_id] = [text for _, text in _strings(entry)]
     for project in profile.get("projects", []):
         if project.get("status") not in STATUSES:
             errors.append(f"project '{project.get('id')}': status must be one of {', '.join(STATUSES)}")
@@ -88,6 +90,11 @@ def check(profile, denylist=()):
         for evidence_id in skill.get("evidence") or []:
             if evidence_id not in ids:
                 errors.append(f"skill '{skill.get('name')}': evidence id '{evidence_id}' matches no experience or project")
+        proof = str(skill.get("proof") or "").strip()
+        if not proof:
+            errors.append(f"skill '{skill.get('name')}': no proof")
+        elif not any(proof in text for i in skill.get("evidence") or [] for text in said.get(i, [])):
+            errors.append(f"skill '{skill.get('name')}': its proof isn't word for word in any entry it points to")
     for item in profile.get("not_yet", []):
         if not str(item.get("why") or "").strip():
             errors.append(f"not_yet '{item.get('name')}': no reason")
