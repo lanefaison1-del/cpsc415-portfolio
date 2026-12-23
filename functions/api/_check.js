@@ -26,6 +26,7 @@ const plain = (text) => text.replace(/[’‘]/g, "'").replace(/[“”]/g, '"')
 const words = (text) => plain(text).toLowerCase().match(/[a-z0-9']+/g) || [];
 // A sentence can end inside quotation marks or brackets: Lane lists SQL as "not yet." That said, ...
 const sentences = (text) => plain(text).split(/(?<=[.!?]["')\]]?)\s+|\n+/);
+const numbers = (text) => (text.match(NUMBER) || []).map((n) => n.replace(/,+$/, "")); // "12," is 12
 const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // What a not-yet item may be called in an answer: its name, the examples in its brackets, and any initials in it.
@@ -58,8 +59,8 @@ export function problemsWith(answer, instructions, messages = []) {
 
   // Numbers: links and the "1." of a numbered list don't count.
   const prose = answer.replace(URL, " ").replace(/^\s*\d+[.)]\s/gm, " ");
-  const allowed = new Set((profileText + " " + asked).match(NUMBER) || []);
-  if ((prose.match(NUMBER) || []).some((n) => !allowed.has(n.replace(/,$/, "")))) problems.add("a number that isn't in the profile");
+  const allowed = new Set(numbers(profileText + " " + asked));
+  if (numbers(prose).some((n) => !allowed.has(n))) problems.add("a number that isn't in the profile");
 
   const notYet = notYetTerms(profile).map((term) => new RegExp(`\\b${escaped(term)}\\b`, "i"));
   for (const sentence of sentences(answer)) {
